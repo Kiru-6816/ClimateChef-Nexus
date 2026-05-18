@@ -4,4 +4,3 @@ node_modules/
 verification/
 verify_*.py
 *.png
-EOF

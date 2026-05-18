@@ -86,6 +86,24 @@ const App = {
         const themeBtn = document.getElementById('theme-toggle');
         if (themeBtn) themeBtn.addEventListener('click', () => this.toggleTheme());
 
+        // Mobile Sidebar Toggle
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const sidebar = document.getElementById('sidebar');
+        if (sidebarToggle && sidebar) {
+            sidebarToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+            });
+
+            // Close sidebar when clicking a link on mobile
+            document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 992) {
+                        sidebar.classList.remove('active');
+                    }
+                });
+            });
+        }
+
         // Geolocation Button
         const geoBtn = document.getElementById('btn-geolocation');
         if (geoBtn) {
@@ -121,7 +139,10 @@ const App = {
 
         window.addEventListener('weatherUpdated', (e) => {
             RecipesModule.updateWeatherRecommendations(e.detail.data);
-            ChartsModule.init(WeatherModule.forecastData);
+        });
+
+        window.addEventListener('forecastUpdated', (e) => {
+            ChartsModule.init(e.detail.data);
         });
     },
 
@@ -224,16 +245,28 @@ const App = {
     },
 
     switchSection(sectionId) {
-        document.querySelectorAll('.content-section').forEach(s => s.classList.add('d-none'));
+        document.querySelectorAll('.content-section').forEach(s => {
+            s.classList.add('d-none');
+            s.classList.remove('active');
+        });
         const target = document.getElementById(`${sectionId}-section`);
         if (target) {
             target.classList.remove('d-none');
+            // Force a reflow to re-trigger animations
+            void target.offsetWidth;
             target.classList.add('active');
         }
 
         if (sectionId === 'favorites') {
             FavoritesModule.renderFavoritesUI();
+        } else if (sectionId === 'recipes') {
+            this.loadRecipesSection();
         }
+    },
+
+    async loadRecipesSection() {
+        const recipes = await API.getRandomRecipes(12);
+        RecipesModule.renderRecipes(recipes, 'full-recipes-grid');
     },
 
     switchUnits(unit) {

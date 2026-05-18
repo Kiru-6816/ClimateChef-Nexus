@@ -14,6 +14,10 @@ const RecipesModule = {
         const container = document.getElementById(containerId);
         if (!container) return;
 
+        if (containerId === 'recipes-grid' || containerId === 'full-recipes-grid') {
+            this.currentRecipes = recipes;
+        }
+
         if (!recipes || recipes.length === 0) {
             container.innerHTML = '<div class="col-12 text-center p-5"><p class="text-muted">No recipes found. Try another search!</p></div>';
             return;
@@ -24,23 +28,48 @@ const RecipesModule = {
             const escapedName = API.escapeString(recipe.strMeal);
             const card = document.createElement('div');
             card.className = 'col';
-            card.innerHTML = `
-                <div class="card recipe-card glass-card h-100">
-                    <div class="recipe-img-container">
-                        <img src="${recipe.strMealThumb}" class="recipe-img" alt="${escapedName}" loading="lazy">
-                        <button class="recipe-fav-btn" data-id="${recipe.idMeal}">
-                            <i class="${typeof FavoritesModule !== 'undefined' && FavoritesModule.isFavoriteRecipe(recipe.idMeal) ? 'fas' : 'far'} fa-heart"></i>
-                        </button>
-                    </div>
-                    <div class="card-body">
-                        <h6 class="card-title text-truncate">${recipe.strMeal}</h6>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="badge bg-primary-subtle text-primary">${recipe.strCategory || 'Meal'}</span>
-                            <small class="text-muted"><i class="fas fa-clock me-1"></i>${this.simulateCookingTime(recipe.strMeal)}m</small>
-                        </div>
-                    </div>
-                </div>
+
+            const recipeCard = document.createElement('div');
+            recipeCard.className = 'card recipe-card glass-card h-100';
+
+            const imgContainer = document.createElement('div');
+            imgContainer.className = 'recipe-img-container';
+
+            const img = document.createElement('img');
+            img.src = recipe.strMealThumb;
+            img.className = 'recipe-img';
+            img.alt = recipe.strMeal;
+            img.loading = 'lazy';
+
+            const favBtn = document.createElement('button');
+            favBtn.className = 'recipe-fav-btn';
+            favBtn.setAttribute('data-id', recipe.idMeal);
+            const isFav = typeof FavoritesModule !== 'undefined' && FavoritesModule.isFavoriteRecipe(recipe.idMeal);
+            favBtn.innerHTML = `<i class="${isFav ? 'fas' : 'far'} fa-heart"></i>`;
+
+            imgContainer.appendChild(img);
+            imgContainer.appendChild(favBtn);
+
+            const cardBody = document.createElement('div');
+            cardBody.className = 'card-body';
+
+            const title = document.createElement('h6');
+            title.className = 'card-title text-truncate';
+            title.textContent = recipe.strMeal;
+
+            const meta = document.createElement('div');
+            meta.className = 'd-flex justify-content-between align-items-center';
+            meta.innerHTML = `
+                <span class="badge bg-primary-subtle text-primary">${recipe.strCategory || 'Meal'}</span>
+                <small class="text-muted"><i class="fas fa-clock me-1"></i>${this.simulateCookingTime(recipe.strMeal)}m</small>
             `;
+
+            cardBody.appendChild(title);
+            cardBody.appendChild(meta);
+
+            recipeCard.appendChild(imgContainer);
+            recipeCard.appendChild(cardBody);
+            card.appendChild(recipeCard);
 
             // Event Listeners instead of onclick
             card.querySelector('.recipe-card').addEventListener('click', () => this.showRecipeDetail(recipe.idMeal));
@@ -127,7 +156,7 @@ const RecipesModule = {
             }
 
             // Simulated Nutrition
-            this.renderNutrition();
+            this.renderNutrition(recipe.strMeal);
 
             // Show Modal
             const modalEl = document.getElementById('recipeModal');
@@ -199,17 +228,19 @@ const RecipesModule = {
     },
 
     /**
-     * Render simulated nutrition bars
+     * Render simulated nutrition bars based on recipe metadata
      */
-    renderNutrition() {
+    renderNutrition(recipeName) {
         const container = document.getElementById('nutrition-bars');
         if (!container) return;
 
+        // Dynamic simulation based on name length to provide variety
+        const seed = recipeName ? recipeName.length : 10;
         const nutrients = [
-            { name: 'Protein', val: 30, color: 'primary' },
-            { name: 'Carbs', val: 55, color: 'success' },
-            { name: 'Fat', val: 15, color: 'warning' },
-            { name: 'Fiber', val: 40, color: 'info' }
+            { name: 'Protein', val: (seed * 7) % 40 + 10, color: 'primary' },
+            { name: 'Carbs', val: (seed * 13) % 60 + 20, color: 'success' },
+            { name: 'Fat', val: (seed * 3) % 30 + 5, color: 'warning' },
+            { name: 'Fiber', val: (seed * 5) % 20 + 2, color: 'info' }
         ];
 
         container.innerHTML = nutrients.map(n => `

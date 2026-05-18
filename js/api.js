@@ -4,8 +4,11 @@
  */
 
 const API_CONFIG = {
-    // IMPORTANT: Move this to an environment variable in production.
-    // For demo purposes, we are using a placeholder.
+    /**
+     * API KEYS
+     * For production: Use environment variables or a backend proxy to secure keys.
+     * The key below is for demonstration purposes.
+     */
     WEATHER_KEY: '8401314915a133d59648600d81b89793',
     WEATHER_BASE: 'https://api.openweathermap.org/data/2.5',
     MEAL_BASE: 'https://www.themealdb.com/api/json/v1/1',

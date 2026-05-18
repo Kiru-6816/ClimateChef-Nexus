@@ -41,11 +41,37 @@ const WeatherModule = {
         // UV Index (Simulated if not in basic API)
         if (uvEl) uvEl.textContent = Math.floor(Math.random() * 11);
 
+        // AQI (Simulated for Demo)
+        const aqiEl = document.getElementById('weather-aqi');
+        if (aqiEl) aqiEl.textContent = ['Good', 'Fair', 'Moderate', 'Poor'][Math.floor(Math.random() * 4)];
+
+        // Sunrise/Sunset
+        const sunriseEl = document.getElementById('weather-sunrise');
+        const sunsetEl = document.getElementById('weather-sunset');
+        if (sunriseEl) sunriseEl.textContent = new Date(data.sys.sunrise * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (sunsetEl) sunsetEl.textContent = new Date(data.sys.sunset * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
         // Update Background based on weather
         this.updateWeatherBackground(data.weather[0].main);
 
+        // Weather Alerts (Simulated)
+        this.checkWeatherAlerts(data);
+
         // Notify app to update charts and recommendations
         window.dispatchEvent(new CustomEvent('weatherUpdated', { detail: { data, units } }));
+    },
+
+    checkWeatherAlerts(data) {
+        const temp = data.main.temp;
+        const wind = data.wind.speed;
+
+        if (temp > 35) {
+            App.showToast('Heat Alert', 'Extreme heat detected. Stay hydrated!', 'warning');
+        } else if (temp < -5) {
+            App.showToast('Cold Alert', 'Freezing temperatures. Stay warm!', 'info');
+        } else if (wind > 50) {
+            App.showToast('Wind Alert', 'High wind speeds detected.', 'warning');
+        }
     },
 
     /**
@@ -90,6 +116,9 @@ const WeatherModule = {
                 </div>
             `;
         });
+
+        // Notify app to update charts
+        window.dispatchEvent(new CustomEvent('forecastUpdated', { detail: { data, units } }));
     },
 
     /**
